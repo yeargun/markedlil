@@ -20,7 +20,8 @@ export enum Kind {
   Em,
   Codespan,
   Br,
-  Del
+  Del,
+  Generic
 }
 
 export enum Align {
@@ -56,6 +57,9 @@ export class Token {
   Token[] headerCells;
   Token[][] rows;
   Align[] aligns;
+  string typeName;
+  JsValue extra;
+  bool hasExtra;
 
   init() {
     this.kind = Kind.Space;
@@ -78,6 +82,9 @@ export class Token {
     this.block = false;
     this.hasTitle = false;
     this.hasLang = false;
+    this.typeName = "";
+    this.extra = JS.undefined();
+    this.hasExtra = false;
   }
 }
 
@@ -94,10 +101,14 @@ export class LinkDef {
 export class InlineJob {
   string src;
   Token[] tokens;
+  JsValue jsTokens;
+  bool hasJs;
 
   init(string src, Token[] tokens) {
     this.src = src;
     this.tokens = tokens;
+    this.jsTokens = JS.undefined();
+    this.hasJs = false;
   }
 }
 
@@ -107,6 +118,11 @@ export extern class MarkedOptions {
   JsValue pedantic;
   JsValue silent;
   JsValue async;
+  JsValue extensions;
+  JsValue hooks;
+  JsValue renderer;
+  JsValue tokenizer;
+  JsValue walkTokens;
 }
 
 export extern class MarkedApi {
@@ -116,6 +132,17 @@ export extern class MarkedApi {
   JsValue options;
   JsValue getDefaults;
   JsValue defaults;
+  JsValue use;
+  JsValue walkTokens;
+  JsValue lexer;
+  JsValue parser;
+  JsValue Lexer;
+  JsValue Parser;
+  JsValue Tokenizer;
+  JsValue Renderer;
+  JsValue TextRenderer;
+  JsValue Hooks;
+  JsValue Marked;
 }
 
 export class Lexer {
@@ -127,9 +154,16 @@ export class Lexer {
   bool inRawBlock;
   bool linkEmitted;
   bool top;
+  bool pluginLex;
+  bool hasJsTokenizer;
   Token[] tokens;
   Map<string, LinkDef> links;
   InlineJob[] inlineQueue;
+  JsValue jsTokenizer;
+  JsValue jsLexer;
+  JsValue extensions;
+  JsValue hooks;
+  JsValue jsTokenAcc;
 
   init(bool gfm = true, bool breaks = false, bool pedantic = false, bool silent = false) {
     this.gfm = gfm;
@@ -140,9 +174,16 @@ export class Lexer {
     this.inRawBlock = false;
     this.linkEmitted = false;
     this.top = true;
+    this.pluginLex = false;
+    this.hasJsTokenizer = false;
     this.tokens = [];
     this.links = new Map<string, LinkDef>();
     this.inlineQueue = [];
+    this.jsTokenizer = JS.undefined();
+    this.jsLexer = JS.undefined();
+    this.extensions = JS.undefined();
+    this.hooks = JS.undefined();
+    this.jsTokenAcc = JS.undefined();
   }
 }
 
