@@ -1,127 +1,24 @@
 {
   "compiler": {
-    "baseRevision": "f7d29bd9",
-    "binarySha256": "8ff44fabb92c949e68240ce6541038fd52e2f3c04d1a9ac470031e4238541c3a",
-    "hasLocalSourceChanges": true
+    "baseRevision": "3cbdfd53",
+    "binarySha256": "53867299fb54d3d46cfeea0889b202050dac90f85224ed821031d048285465a1",
+    "hasLocalSourceChanges": false
   },
   "machine": {
-    "cpu": "AMD EPYC 7763 64-Core Processor",
-    "logicalCpus": 8,
-    "memoryGiB": 15.6,
-    "os": "Linux-7.0.0-1014-azure-x86_64-with-glibc2.39",
-    "node": "v20.19.0"
+    "cpu": "Apple M3 Pro",
+    "logicalCpus": 12,
+    "memoryGiB": 18,
+    "os": "darwin-27.2.0-arm64",
+    "node": "v26.13.0"
   },
   "lilscript": [
     {
-      "name": "checked-raw",
-      "command": [
-        "/home/azureuser/lilscript-rebuild-reports/2026-10-03-pages/bin/lilscript",
-        "--config",
-        "/home/azureuser/lilscript-rebuild-reports/2026-10-03-marked-runtime-next/checked-raw.toml",
-        "--target",
-        "js-module",
-        "--mode",
-        "production",
-        "--jobs",
-        "1",
-        "--out-dir",
-        "/home/azureuser/lilscript-rebuild-reports/2026-10-03-marked-runtime-next/artifacts/checked-raw",
-        "--explain",
-        "json",
-        "--cache",
-        "off",
-        "--logical-work",
-        "2000000000"
-      ],
-      "wallSeconds": 14.789840931996878,
-      "exit": 0,
-      "compilerSha256": "8ff44fabb92c949e68240ce6541038fd52e2f3c04d1a9ac470031e4238541c3a",
-      "artifactSha256": "0cb7c81b69e9e84b848bd0b66a682c73714d380575a7ad7ccbdb01c2779a7c89",
+      "library": "markedlil",
       "objective": "raw",
-      "configSha256": "4ad64deacc101dffbe0c398d2fae4d70e0e2d5981bfa025dddb4921fafc56b3e",
-      "sourceSha256": "9fb22df13918a0420c29c8020a3a28e0d8d811daa77484a4cbece164291b8209",
-      "sourceInputs": {
-        "root": 0,
-        "entries": [
-          {
-            "name": "index",
-            "module": 0
-          }
-        ],
-        "modules": [
-          {
-            "path": "/home/azureuser/lilscript-rebuild-reports/2026-10-03-marked-runtime-next/checked/src/entry.lil",
-            "bytes": 2958,
-            "sha256": "b1f71341712881346d2271eeb8e9ad915529b72699a8c9a798edffec6d073ca5",
-            "dependencies": [
-              1,
-              2
-            ],
-            "dynamic_dependencies": [],
-            "repositoryPath": "src/entry.lil"
-          },
-          {
-            "path": "/home/azureuser/lilscript-rebuild-reports/2026-10-03-marked-runtime-next/checked/src/types.lil",
-            "bytes": 3301,
-            "sha256": "14e60975f35cf769dcb60e63426287190a9c2fbf082b849834521e237fd7bf4e",
-            "dependencies": [],
-            "dynamic_dependencies": [],
-            "repositoryPath": "src/types.lil"
-          },
-          {
-            "path": "/home/azureuser/lilscript-rebuild-reports/2026-10-03-marked-runtime-next/checked/src/parse.lil",
-            "bytes": 8706,
-            "sha256": "625008f2ae4fb386b7ef35b6039c4ce3d53b38c584380e52937eca88153ad39a",
-            "dependencies": [
-              1,
-              3,
-              5,
-              4
-            ],
-            "dynamic_dependencies": [],
-            "repositoryPath": "src/parse.lil"
-          },
-          {
-            "path": "/home/azureuser/lilscript-rebuild-reports/2026-10-03-marked-runtime-next/checked/src/lexer.lil",
-            "bytes": 40106,
-            "sha256": "2f717efc2c13e0aef71dfc6453813cd03c19e57111bdc15f88bc9b703284d5c4",
-            "dependencies": [
-              1,
-              4,
-              5
-            ],
-            "dynamic_dependencies": [],
-            "repositoryPath": "src/lexer.lil"
-          },
-          {
-            "path": "/home/azureuser/lilscript-rebuild-reports/2026-10-03-marked-runtime-next/checked/src/rules.lil",
-            "bytes": 20226,
-            "sha256": "c584e85a2ace23f0c8b95f2644b9fdc12b3e42a3e40cf41414729091117c70a7",
-            "dependencies": [],
-            "dynamic_dependencies": [],
-            "repositoryPath": "src/rules.lil"
-          },
-          {
-            "path": "/home/azureuser/lilscript-rebuild-reports/2026-10-03-marked-runtime-next/checked/src/str.lil",
-            "bytes": 7770,
-            "sha256": "5075935f4cac426d577c034f6fa3f5ab9a7facff15028bb23a8483d77ff21320",
-            "dependencies": [
-              4
-            ],
-            "dynamic_dependencies": [],
-            "repositoryPath": "src/str.lil"
-          }
-        ],
-        "host_modules": [],
-        "host_reserved": []
-      }
-    },
-    {
-      "name": "checked-gzip",
       "command": [
-        "/home/azureuser/lilscript-rebuild-reports/2026-10-03-pages/bin/lilscript",
+        "/Users/yeargun/lilscript/target/release/lilscript",
         "--config",
-        "/home/azureuser/lilscript-rebuild-reports/2026-10-03-marked-runtime-next/checked-gzip.toml",
+        "/var/folders/vf/53n3jwf51hn88prktllrbjcc0000gn/T/lil-fleet-markedlil-yAmD00/lilscript-raw.toml",
         "--target",
         "js-module",
         "--mode",
@@ -129,97 +26,31 @@
         "--jobs",
         "1",
         "--out-dir",
-        "/home/azureuser/lilscript-rebuild-reports/2026-10-03-marked-runtime-next/artifacts/checked-gzip",
+        "/var/folders/vf/53n3jwf51hn88prktllrbjcc0000gn/T/lil-fleet-markedlil-yAmD00/out-compat-raw",
         "--explain",
         "json",
         "--cache",
         "off",
         "--logical-work",
-        "2000000000"
+        "16000000000"
       ],
-      "wallSeconds": 13.189285849999578,
-      "exit": 0,
-      "compilerSha256": "8ff44fabb92c949e68240ce6541038fd52e2f3c04d1a9ac470031e4238541c3a",
-      "artifactSha256": "6712b7d963f6382c8fa6fdbd4c96be0256a5fac8d69a3640a16423f6146fd5e8",
+      "wallSeconds": 11.558040000000009,
+      "returncode": 0,
+      "compilerSha256": "53867299fb54d3d46cfeea0889b202050dac90f85224ed821031d048285465a1",
+      "configSha256": "f73b24a67e698f3e5ffa534b7aef18afd6010dfab884e4f628aaef9479d93abe",
+      "measuredAt": "2026-11-28T11:31:32.453Z",
+      "outputSha256": "493e9390b50a7b024a4186538b1dc8f340a475c28db985489a86bde622eb6392",
+      "raw": 31823,
+      "gzip9": 10285,
+      "brotli11": 9166
+    },
+    {
+      "library": "markedlil",
       "objective": "gzip",
-      "configSha256": "34bbebaee659354797a0953053de631493f65301386f3859c8c999e6eee2ab93",
-      "sourceSha256": "9fb22df13918a0420c29c8020a3a28e0d8d811daa77484a4cbece164291b8209",
-      "sourceInputs": {
-        "root": 0,
-        "entries": [
-          {
-            "name": "index",
-            "module": 0
-          }
-        ],
-        "modules": [
-          {
-            "path": "/home/azureuser/lilscript-rebuild-reports/2026-10-03-marked-runtime-next/checked/src/entry.lil",
-            "bytes": 2958,
-            "sha256": "b1f71341712881346d2271eeb8e9ad915529b72699a8c9a798edffec6d073ca5",
-            "dependencies": [
-              1,
-              2
-            ],
-            "dynamic_dependencies": []
-          },
-          {
-            "path": "/home/azureuser/lilscript-rebuild-reports/2026-10-03-marked-runtime-next/checked/src/types.lil",
-            "bytes": 3301,
-            "sha256": "14e60975f35cf769dcb60e63426287190a9c2fbf082b849834521e237fd7bf4e",
-            "dependencies": [],
-            "dynamic_dependencies": []
-          },
-          {
-            "path": "/home/azureuser/lilscript-rebuild-reports/2026-10-03-marked-runtime-next/checked/src/parse.lil",
-            "bytes": 8706,
-            "sha256": "625008f2ae4fb386b7ef35b6039c4ce3d53b38c584380e52937eca88153ad39a",
-            "dependencies": [
-              1,
-              3,
-              5,
-              4
-            ],
-            "dynamic_dependencies": []
-          },
-          {
-            "path": "/home/azureuser/lilscript-rebuild-reports/2026-10-03-marked-runtime-next/checked/src/lexer.lil",
-            "bytes": 40106,
-            "sha256": "2f717efc2c13e0aef71dfc6453813cd03c19e57111bdc15f88bc9b703284d5c4",
-            "dependencies": [
-              1,
-              4,
-              5
-            ],
-            "dynamic_dependencies": []
-          },
-          {
-            "path": "/home/azureuser/lilscript-rebuild-reports/2026-10-03-marked-runtime-next/checked/src/rules.lil",
-            "bytes": 20226,
-            "sha256": "c584e85a2ace23f0c8b95f2644b9fdc12b3e42a3e40cf41414729091117c70a7",
-            "dependencies": [],
-            "dynamic_dependencies": []
-          },
-          {
-            "path": "/home/azureuser/lilscript-rebuild-reports/2026-10-03-marked-runtime-next/checked/src/str.lil",
-            "bytes": 7770,
-            "sha256": "5075935f4cac426d577c034f6fa3f5ab9a7facff15028bb23a8483d77ff21320",
-            "dependencies": [
-              4
-            ],
-            "dynamic_dependencies": []
-          }
-        ],
-        "host_modules": [],
-        "host_reserved": []
-      }
-    },
-    {
-      "name": "checked",
       "command": [
-        "/home/azureuser/lilscript-rebuild-reports/2026-10-03-pages/bin/lilscript",
+        "/Users/yeargun/lilscript/target/release/lilscript",
         "--config",
-        "/home/azureuser/lilscript-rebuild-reports/2026-10-03-marked-runtime-next/checked.toml",
+        "/var/folders/vf/53n3jwf51hn88prktllrbjcc0000gn/T/lil-fleet-markedlil-yAmD00/lilscript-gzip.toml",
         "--target",
         "js-module",
         "--mode",
@@ -227,90 +58,55 @@
         "--jobs",
         "1",
         "--out-dir",
-        "/home/azureuser/lilscript-rebuild-reports/2026-10-03-marked-runtime-next/artifacts/checked",
+        "/var/folders/vf/53n3jwf51hn88prktllrbjcc0000gn/T/lil-fleet-markedlil-yAmD00/out-compat-gzip",
         "--explain",
         "json",
         "--cache",
         "off",
         "--logical-work",
-        "2000000000"
+        "16000000000"
       ],
-      "wallSeconds": 29.870925612995052,
-      "exit": 0,
-      "compilerSha256": "8ff44fabb92c949e68240ce6541038fd52e2f3c04d1a9ac470031e4238541c3a",
-      "artifactSha256": "a6ba04adc7b30f005348f2ce3056e21b0a8aef7627e33d718c47260eff4757af",
+      "wallSeconds": 82.10878920800002,
+      "returncode": 0,
+      "compilerSha256": "53867299fb54d3d46cfeea0889b202050dac90f85224ed821031d048285465a1",
+      "configSha256": "b4763826547a91c07d3021144d68a5398a13bb562ae302a0cf359c728f6ecf8a",
+      "measuredAt": "2026-11-28T11:31:32.453Z",
+      "outputSha256": "4fad03c360b01b8c7225c309b15e4e49440e7284e8ab3f34a899a06db66da5d2",
+      "raw": 35794,
+      "gzip9": 9697,
+      "brotli11": 8729
+    },
+    {
+      "library": "markedlil",
       "objective": "brotli",
-      "configSha256": "9f2f764371eec7ed198e511682b6b3c2dd021470bdb9fb313947bfae12be3211",
-      "sourceSha256": "9fb22df13918a0420c29c8020a3a28e0d8d811daa77484a4cbece164291b8209",
-      "sourceInputs": {
-        "root": 0,
-        "entries": [
-          {
-            "name": "index",
-            "module": 0
-          }
-        ],
-        "modules": [
-          {
-            "path": "/home/azureuser/lilscript-rebuild-reports/2026-10-03-marked-runtime-next/checked/src/entry.lil",
-            "bytes": 2958,
-            "sha256": "b1f71341712881346d2271eeb8e9ad915529b72699a8c9a798edffec6d073ca5",
-            "dependencies": [
-              1,
-              2
-            ],
-            "dynamic_dependencies": []
-          },
-          {
-            "path": "/home/azureuser/lilscript-rebuild-reports/2026-10-03-marked-runtime-next/checked/src/types.lil",
-            "bytes": 3301,
-            "sha256": "14e60975f35cf769dcb60e63426287190a9c2fbf082b849834521e237fd7bf4e",
-            "dependencies": [],
-            "dynamic_dependencies": []
-          },
-          {
-            "path": "/home/azureuser/lilscript-rebuild-reports/2026-10-03-marked-runtime-next/checked/src/parse.lil",
-            "bytes": 8706,
-            "sha256": "625008f2ae4fb386b7ef35b6039c4ce3d53b38c584380e52937eca88153ad39a",
-            "dependencies": [
-              1,
-              3,
-              5,
-              4
-            ],
-            "dynamic_dependencies": []
-          },
-          {
-            "path": "/home/azureuser/lilscript-rebuild-reports/2026-10-03-marked-runtime-next/checked/src/lexer.lil",
-            "bytes": 40106,
-            "sha256": "2f717efc2c13e0aef71dfc6453813cd03c19e57111bdc15f88bc9b703284d5c4",
-            "dependencies": [
-              1,
-              4,
-              5
-            ],
-            "dynamic_dependencies": []
-          },
-          {
-            "path": "/home/azureuser/lilscript-rebuild-reports/2026-10-03-marked-runtime-next/checked/src/rules.lil",
-            "bytes": 20226,
-            "sha256": "c584e85a2ace23f0c8b95f2644b9fdc12b3e42a3e40cf41414729091117c70a7",
-            "dependencies": [],
-            "dynamic_dependencies": []
-          },
-          {
-            "path": "/home/azureuser/lilscript-rebuild-reports/2026-10-03-marked-runtime-next/checked/src/str.lil",
-            "bytes": 7770,
-            "sha256": "5075935f4cac426d577c034f6fa3f5ab9a7facff15028bb23a8483d77ff21320",
-            "dependencies": [
-              4
-            ],
-            "dynamic_dependencies": []
-          }
-        ],
-        "host_modules": [],
-        "host_reserved": []
-      }
+      "command": [
+        "/Users/yeargun/lilscript/target/release/lilscript",
+        "--config",
+        "/var/folders/vf/53n3jwf51hn88prktllrbjcc0000gn/T/lil-fleet-markedlil-yAmD00/lilscript-brotli.toml",
+        "--target",
+        "js-module",
+        "--mode",
+        "production",
+        "--jobs",
+        "1",
+        "--out-dir",
+        "/var/folders/vf/53n3jwf51hn88prktllrbjcc0000gn/T/lil-fleet-markedlil-yAmD00/out-compat-brotli",
+        "--explain",
+        "json",
+        "--cache",
+        "off",
+        "--logical-work",
+        "16000000000"
+      ],
+      "wallSeconds": 24.44153787500001,
+      "returncode": 0,
+      "compilerSha256": "53867299fb54d3d46cfeea0889b202050dac90f85224ed821031d048285465a1",
+      "configSha256": "fbc016fb871172ab792fbccd809074141c8d0364501e7fec3d5f69057becfa85",
+      "measuredAt": "2026-11-28T11:31:32.453Z",
+      "outputSha256": "199a386c5a47c7c453394480f8edcb940cb71ea5a95a57c6fc0de6774b981c17",
+      "raw": 35719,
+      "gzip9": 9756,
+      "brotli11": 8693
     }
   ],
   "upstream": {

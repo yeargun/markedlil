@@ -1,0 +1,2 @@
+import { defaults as _e0, getDefaults as _e1, marked as _e2, options as _e3, parse as _e4, parseInline as _e5, setOptions as _e6 } from "../../src/entry.lil";
+export JsValue _n = JS.array(_e0, _e1, _e2, _e3, _e4, _e5, _e6);

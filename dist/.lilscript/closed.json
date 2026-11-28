@@ -13,8 +13,8 @@
           "closure": [
             "marked.closed.js"
           ],
-          "row": 8851,
-          "raw_row": 35908
+          "row": 8808,
+          "raw_row": 35874
         }
       ],
       "files": [
@@ -36,16 +36,16 @@
           "anchored": true,
           "imports": [],
           "dynamic_imports": [],
-          "bytes": 35908,
-          "codec_bytes": 8851,
-          "sha256": "a6ba04adc7b30f005348f2ce3056e21b0a8aef7627e33d718c47260eff4757af"
+          "bytes": 35874,
+          "codec_bytes": 8808,
+          "sha256": "221db4cc2c17fe0aa2cd22b10048015a00c4ac83eeb9e20b7faf82ecf839672e"
         }
       ],
       "side_effects": [
         "marked.closed.js"
       ],
-      "codec_total": 8851,
-      "rows_total": 8851,
+      "codec_total": 8808,
+      "rows_total": 8808,
       "setters": 0,
       "output": "primary",
       "codec": "brotli",
@@ -61,42 +61,42 @@
         }
       },
       "policy_fingerprint": [
-        56,
-        87,
-        28,
-        160,
-        205,
-        175,
-        30,
-        45,
-        113,
-        180,
-        240,
-        174,
-        231,
-        140,
-        224,
-        156,
-        214,
-        52,
-        233,
-        101,
-        162,
-        113,
-        146,
-        143,
-        103,
-        106,
-        126,
-        42,
-        41,
+        59,
+        62,
+        244,
+        246,
+        72,
+        57,
+        21,
+        107,
+        69,
         225,
-        177,
-        158
+        129,
+        45,
+        96,
+        146,
+        206,
+        159,
+        231,
+        107,
+        157,
+        128,
+        10,
+        58,
+        56,
+        230,
+        231,
+        98,
+        141,
+        18,
+        227,
+        252,
+        104,
+        89
       ]
     }
   ],
-  "source_sha256": "277200365c5aa8a34bd801897f630bcf3a5de19e348b2827c4f2838a78e3e33e",
+  "source_sha256": "70eab8d5ab51c490c4975f6587ead1d96069c38232f6a6ede1b3e07aaff8bf80",
   "inputs": {
     "root": 0,
     "entries": [
@@ -107,7 +107,7 @@
     ],
     "modules": [
       {
-        "path": "/home/azureuser/markedlil/src/entry.lil",
+        "path": "/Users/yeargun/markedlil/src/entry.lil",
         "bytes": 2958,
         "sha256": "b1f71341712881346d2271eeb8e9ad915529b72699a8c9a798edffec6d073ca5",
         "dependencies": [
@@ -117,14 +117,14 @@
         "dynamic_dependencies": []
       },
       {
-        "path": "/home/azureuser/markedlil/src/types.lil",
+        "path": "/Users/yeargun/markedlil/src/types.lil",
         "bytes": 3301,
         "sha256": "14e60975f35cf769dcb60e63426287190a9c2fbf082b849834521e237fd7bf4e",
         "dependencies": [],
         "dynamic_dependencies": []
       },
       {
-        "path": "/home/azureuser/markedlil/src/parse.lil",
+        "path": "/Users/yeargun/markedlil/src/parse.lil",
         "bytes": 8706,
         "sha256": "625008f2ae4fb386b7ef35b6039c4ce3d53b38c584380e52937eca88153ad39a",
         "dependencies": [
@@ -136,7 +136,7 @@
         "dynamic_dependencies": []
       },
       {
-        "path": "/home/azureuser/markedlil/src/lexer.lil",
+        "path": "/Users/yeargun/markedlil/src/lexer.lil",
         "bytes": 40106,
         "sha256": "2f717efc2c13e0aef71dfc6453813cd03c19e57111bdc15f88bc9b703284d5c4",
         "dependencies": [
@@ -147,14 +147,14 @@
         "dynamic_dependencies": []
       },
       {
-        "path": "/home/azureuser/markedlil/src/rules.lil",
+        "path": "/Users/yeargun/markedlil/src/rules.lil",
         "bytes": 20226,
         "sha256": "c584e85a2ace23f0c8b95f2644b9fdc12b3e42a3e40cf41414729091117c70a7",
         "dependencies": [],
         "dynamic_dependencies": []
       },
       {
-        "path": "/home/azureuser/markedlil/src/str.lil",
+        "path": "/Users/yeargun/markedlil/src/str.lil",
         "bytes": 7770,
         "sha256": "5075935f4cac426d577c034f6fa3f5ab9a7facff15028bb23a8483d77ff21320",
         "dependencies": [
