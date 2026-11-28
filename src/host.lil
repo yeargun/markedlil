@@ -1,0 +1,122 @@
+extern JsValue Object;
+extern JsValue TypeError;
+extern JsValue Error;
+extern JsValue Promise;
+extern JsValue JSON;
+extern JsValue Set;
+extern JsValue WeakMap;
+extern JsValue console;
+
+export JsValue undef() {
+  return JS.undefined();
+}
+
+export bool isUndef(JsValue value) {
+  return JS.isUndefined(value);
+}
+
+export bool isNullish(JsValue value) {
+  return JS.isNullish(value);
+}
+
+export bool isStr(JsValue value) {
+  return JS.typeOf(value) == "string";
+}
+
+export bool isNum(JsValue value) {
+  return JS.typeOf(value) == "number";
+}
+
+export bool isFn(JsValue value) {
+  return JS.typeOf(value) == "function";
+}
+
+export bool isArr(JsValue value) {
+  return value.isArray();
+}
+
+export bool isObj(JsValue value) {
+  return !JS.isNullish(value) && JS.typeOf(value) == "object";
+}
+
+export string toStr(JsValue value) {
+  return JS.string(value);
+}
+
+export number toNum(JsValue value) {
+  return JS.number(value);
+}
+
+export int toInt(JsValue value) {
+  return JS.number(value).toInt();
+}
+
+export int len(JsValue value) {
+  return JS.number(value["length"]).toInt();
+}
+
+export JsValue objectAssign(JsValue target, JsValue source) {
+  return JS.invoke(Object, "assign", target, source);
+}
+
+export JsValue copyObj(JsValue source) {
+  return JS.invoke(Object, "assign", JS.object(), source);
+}
+
+export JsValue mergeObj(JsValue base, JsValue extra) {
+  return JS.invoke(Object, "assign", JS.object(), base, extra);
+}
+
+export bool hasKey(JsValue target, string key) {
+  return JS.in(key, target);
+}
+
+export bool hasOwn(JsValue target, string key) {
+  return JS.invoke(Object, "hasOwn", target, key).truthy();
+}
+
+export JsValue jsNull() {
+  return JS.invoke(JSON, "parse", "null");
+}
+
+export JsValue typeError(string message) {
+  return JS.construct(TypeError, message);
+}
+
+export JsValue jsError(string message) {
+  return JS.construct(Error, message);
+}
+
+export JsValue promiseResolve(JsValue value) {
+  return JS.invoke(Promise, "resolve", value);
+}
+
+export JsValue promiseReject(JsValue value) {
+  return JS.invoke(Promise, "reject", value);
+}
+
+export bool present(JsValue value) {
+  return !JS.isUndefined(value) && !JS.isNullish(value);
+}
+
+export bool isFalse(JsValue value) {
+  return JS.strictEqual(value, false);
+}
+
+export JsValue objectToString(JsValue value) {
+  return JS.invoke(Object["prototype"]["toString"], "call", value);
+}
+
+export bool isThenable(JsValue value) {
+  if (JS.isNullish(value)) {
+    return false;
+  }
+  return JS.typeOf(value["then"]) == "function";
+}
+
+export JsValue then1(JsValue value, JsValue fn) {
+  if (isThenable(value)) {
+    return JS.invoke(value, "then", fn);
+  }
+  return JS.call(fn, undef(), value);
+}

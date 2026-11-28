@@ -1,0 +1,534 @@
+import {
+  Align,
+  Kind,
+  Lexer,
+  LinkDef,
+  Token,
+  makeToken
+} from "./types.lil";
+import {
+  isArr,
+  isNullish,
+  isNum,
+  isStr,
+  isUndef,
+  jsNull,
+  len,
+  present,
+  toInt,
+  toStr,
+  undef
+} from "./host.lil";
+
+export string kindType(Kind kind) {
+  return match(kind) {
+    Kind.Space => "space",
+    Kind.Hr => "hr",
+    Kind.Heading => "heading",
+    Kind.Code => "code",
+    Kind.Table => "table",
+    Kind.TableCell => "table_cell",
+    Kind.Blockquote => "blockquote",
+    Kind.List => "list",
+    Kind.ListItem => "list_item",
+    Kind.Checkbox => "checkbox",
+    Kind.Html => "html",
+    Kind.Def => "def",
+    Kind.Paragraph => "paragraph",
+    Kind.Text => "text",
+    Kind.Escape => "escape",
+    Kind.Link => "link",
+    Kind.Image => "image",
+    Kind.Strong => "strong",
+    Kind.Em => "em",
+    Kind.Codespan => "codespan",
+    Kind.Br => "br",
+    Kind.Del => "del",
+    Kind.Generic => "generic"
+  };
+}
+
+export Kind typeKind(string type) {
+  if (type == "space") {
+    return Kind.Space;
+  }
+  if (type == "hr") {
+    return Kind.Hr;
+  }
+  if (type == "heading") {
+    return Kind.Heading;
+  }
+  if (type == "code") {
+    return Kind.Code;
+  }
+  if (type == "table") {
+    return Kind.Table;
+  }
+  if (type == "blockquote") {
+    return Kind.Blockquote;
+  }
+  if (type == "list") {
+    return Kind.List;
+  }
+  if (type == "list_item") {
+    return Kind.ListItem;
+  }
+  if (type == "checkbox") {
+    return Kind.Checkbox;
+  }
+  if (type == "html") {
+    return Kind.Html;
+  }
+  if (type == "def") {
+    return Kind.Def;
+  }
+  if (type == "paragraph") {
+    return Kind.Paragraph;
+  }
+  if (type == "text") {
+    return Kind.Text;
+  }
+  if (type == "escape") {
+    return Kind.Escape;
+  }
+  if (type == "link") {
+    return Kind.Link;
+  }
+  if (type == "image") {
+    return Kind.Image;
+  }
+  if (type == "strong") {
+    return Kind.Strong;
+  }
+  if (type == "em") {
+    return Kind.Em;
+  }
+  if (type == "codespan") {
+    return Kind.Codespan;
+  }
+  if (type == "br") {
+    return Kind.Br;
+  }
+  if (type == "del") {
+    return Kind.Del;
+  }
+  return Kind.Generic;
+}
+
+export bool isBuiltinType(string type) {
+  return typeKind(type) != Kind.Generic;
+}
+
+JsValue alignValue(Align align) {
+  if (align == Align.Left) {
+    return "left";
+  }
+  if (align == Align.Center) {
+    return "center";
+  }
+  if (align == Align.Right) {
+    return "right";
+  }
+  return jsNull();
+}
+
+Align alignFrom(JsValue value) {
+  if (!isStr(value)) {
+    return Align.None;
+  }
+  string name = toStr(value);
+  if (name == "left") {
+    return Align.Left;
+  }
+  if (name == "center") {
+    return Align.Center;
+  }
+  if (name == "right") {
+    return Align.Right;
+  }
+  return Align.None;
+}
+
+export JsValue tokensToJs(Token[] tokens) {
+  JsValue out = JS.array();
+  int i = 0;
+  while (i < tokens.length) {
+    JS.invoke(out, "push", tokenToJs(tokens[i]));
+    i = i + 1;
+  }
+  return out;
+}
+
+JsValue cellToJs(Token cell) {
+  JsValue js = JS.object();
+  js["text"] = cell.text;
+  js["tokens"] = tokensToJs(cell.tokens);
+  js["header"] = cell.header;
+  js["align"] = alignValue(cell.align);
+  return js;
+}
+
+export JsValue tokenToJs(Token token) {
+  if (token.hasExtra) {
+    return token.extra;
+  }
+  string type = token.typeName;
+  if (type.length == 0) {
+    type = kindType(token.kind);
+  }
+  JsValue js = JS.object();
+  js["type"] = type;
+  js["raw"] = token.raw;
+  if (token.kind == Kind.Heading) {
+    js["depth"] = token.depth;
+    js["text"] = token.text;
+    js["tokens"] = tokensToJs(token.tokens);
+  } else if (token.kind == Kind.Code) {
+    js["text"] = token.text;
+    if (token.hasLang) {
+      js["lang"] = token.lang;
+    }
+    if (token.escaped) {
+      js["escaped"] = true;
+    }
+  } else if (token.kind == Kind.Table) {
+    JsValue header = JS.array();
+    JsValue aligns = JS.array();
+    JsValue rows = JS.array();
+    int h = 0;
+    while (h < token.headerCells.length) {
+      JS.invoke(header, "push", cellToJs(token.headerCells[h]));
+      JS.invoke(aligns, "push", alignValue(token.aligns[h]));
+      h = h + 1;
+    }
+    int r = 0;
+    while (r < token.rows.length) {
+      JsValue row = JS.array();
+      Token[] cells = token.rows[r];
+      int c = 0;
+      while (c < cells.length) {
+        JS.invoke(row, "push", cellToJs(cells[c]));
+        c = c + 1;
+      }
+      JS.invoke(rows, "push", row);
+      r = r + 1;
+    }
+    js["header"] = header;
+    js["align"] = aligns;
+    js["rows"] = rows;
+  } else if (token.kind == Kind.Blockquote) {
+    js["text"] = token.text;
+    js["tokens"] = tokensToJs(token.tokens);
+  } else if (token.kind == Kind.List) {
+    js["ordered"] = token.ordered;
+    if (token.ordered) {
+      js["start"] = token.start;
+    } else {
+      js["start"] = "";
+    }
+    js["loose"] = token.loose;
+    js["items"] = tokensToJs(token.items);
+  } else if (token.kind == Kind.ListItem) {
+    js["task"] = token.task;
+    js["loose"] = token.loose;
+    js["text"] = token.text;
+    js["tokens"] = tokensToJs(token.tokens);
+    if (token.task) {
+      js["checked"] = token.checked;
+    }
+  } else if (token.kind == Kind.Checkbox) {
+    js["checked"] = token.checked;
+  } else if (token.kind == Kind.Html) {
+    js["pre"] = token.pre;
+    js["text"] = token.text;
+    js["block"] = token.block;
+  } else if (token.kind == Kind.Def) {
+    js["tag"] = token.tag;
+    js["href"] = token.href;
+    js["title"] = token.title;
+  } else if (token.kind == Kind.Paragraph || token.kind == Kind.Strong || token.kind == Kind.Em || token.kind == Kind.Del) {
+    js["text"] = token.text;
+    js["tokens"] = tokensToJs(token.tokens);
+  } else if (token.kind == Kind.Link || token.kind == Kind.Image) {
+    js["href"] = token.href;
+    if (token.hasTitle) {
+      js["title"] = token.title;
+    } else {
+      js["title"] = jsNull();
+    }
+    js["text"] = token.text;
+    js["tokens"] = tokensToJs(token.tokens);
+  } else if (token.kind == Kind.Codespan || token.kind == Kind.Escape) {
+    js["text"] = token.text;
+  } else if (token.kind == Kind.Text) {
+    js["text"] = token.text;
+    if (token.tokens.length > 0) {
+      js["tokens"] = tokensToJs(token.tokens);
+    }
+    if (token.escaped) {
+      js["escaped"] = true;
+    }
+  }
+  return js;
+}
+
+export JsValue linksToJs(Lexer lx) {
+  JsValue links = JS.object();
+  collectLinks(lx.tokens, links);
+  return links;
+}
+
+void collectLinks(Token[] tokens, JsValue links) {
+  int i = 0;
+  while (i < tokens.length) {
+    Token token = tokens[i];
+    if (token.kind == Kind.Def) {
+      JsValue def = JS.object();
+      def["href"] = token.href;
+      def["title"] = token.title;
+      links[token.tag] = def;
+    }
+    if (token.tokens.length > 0) {
+      collectLinks(token.tokens, links);
+    }
+    if (token.items.length > 0) {
+      collectLinks(token.items, links);
+    }
+    i = i + 1;
+  }
+}
+
+export JsValue tokensToJsList(Lexer lx, Token[] tokens) {
+  JsValue list = tokensToJs(tokens);
+  list["links"] = linksToJs(lx);
+  return list;
+}
+
+Token[] jsToTokens(JsValue list) {
+  Token[] tokens = [];
+  if (!isArr(list)) {
+    return tokens;
+  }
+  int i = 0;
+  int n = len(list);
+  while (i < n) {
+    Token? token = jsToToken(list[i]);
+    if (token != null) {
+      tokens.push(token);
+    }
+    i = i + 1;
+  }
+  return tokens;
+}
+
+export Token? jsToToken(JsValue js) {
+  if (isUndef(js) || isNullish(js) || JS.strictEqual(js, false)) {
+    return null;
+  }
+  if (!isObj(js)) {
+    return null;
+  }
+  string type = "";
+  if (isStr(js["type"])) {
+    type = toStr(js["type"]);
+  }
+  Kind kind = typeKind(type);
+  string raw = "";
+  if (isStr(js["raw"])) {
+    raw = toStr(js["raw"]);
+  }
+  Token token = makeToken(kind, raw);
+  token.typeName = type;
+  if (kind == Kind.Generic) {
+    token.extra = js;
+    token.hasExtra = true;
+  }
+  if (isStr(js["text"])) {
+    token.text = toStr(js["text"]);
+  }
+  if (isStr(js["href"])) {
+    token.href = toStr(js["href"]);
+  }
+  if (isStr(js["title"])) {
+    token.title = toStr(js["title"]);
+    token.hasTitle = token.title.length > 0;
+  }
+  if (isStr(js["lang"])) {
+    token.lang = toStr(js["lang"]);
+    token.hasLang = true;
+  }
+  if (isStr(js["tag"])) {
+    token.tag = toStr(js["tag"]);
+  }
+  if (isNum(js["depth"])) {
+    token.depth = toInt(js["depth"]);
+  }
+  if (isNum(js["start"])) {
+    token.start = toInt(js["start"]);
+  }
+  token.ordered = js["ordered"].truthy();
+  token.loose = js["loose"].truthy();
+  token.task = js["task"].truthy();
+  token.checked = js["checked"].truthy();
+  token.header = js["header"].truthy();
+  token.escaped = js["escaped"].truthy();
+  token.pre = js["pre"].truthy();
+  token.block = js["block"].truthy();
+  token.align = alignFrom(js["align"]);
+  if (isArr(js["tokens"])) {
+    token.tokens = jsToTokens(js["tokens"]);
+  }
+  if (isArr(js["items"])) {
+    token.items = jsToTokens(js["items"]);
+  }
+  if (token.kind == Kind.Table && isArr(js["header"])) {
+    fillTable(token, js);
+  }
+  return token;
+}
+
+void fillTable(Token token, JsValue js) {
+  JsValue header = js["header"];
+  JsValue aligns = js["align"];
+  JsValue rows = js["rows"];
+  int h = 0;
+  int hn = len(header);
+  while (h < hn) {
+    Token cell = cellFromJs(header[h]);
+    cell.header = true;
+    if (isArr(aligns) && h < len(aligns)) {
+      cell.align = alignFrom(aligns[h]);
+      token.aligns.push(cell.align);
+    }
+    token.headerCells.push(cell);
+    h = h + 1;
+  }
+  if (!isArr(rows)) {
+    return;
+  }
+  int r = 0;
+  int rn = len(rows);
+  while (r < rn) {
+    JsValue rowJs = rows[r];
+    Token[] row = [];
+    int c = 0;
+    int cn = len(rowJs);
+    while (c < cn) {
+      row.push(cellFromJs(rowJs[c]));
+      c = c + 1;
+    }
+    token.rows.push(row);
+    r = r + 1;
+  }
+}
+
+Token cellFromJs(JsValue js) {
+  Token cell = makeToken(Kind.TableCell, "");
+  if (isStr(js["text"])) {
+    cell.text = toStr(js["text"]);
+  }
+  cell.header = js["header"].truthy();
+  cell.align = alignFrom(js["align"]);
+  if (isArr(js["tokens"])) {
+    cell.tokens = jsToTokens(js["tokens"]);
+  }
+  return cell;
+}
+
+Token[] identPool = [];
+JsValue identMap = JS.construct(WeakMap);
+
+export JsValue tokenToJsIdent(Token token) {
+  JsValue js = tokenToJs(token);
+  identPool.push(token);
+  JS.invoke(identMap, "set", js, identPool.length - 1);
+  return js;
+}
+
+export Token? jsResultToToken(JsValue js) {
+  if (isUndef(js) || isNullish(js) || JS.strictEqual(js, false)) {
+    return null;
+  }
+  JsValue id = JS.invoke(identMap, "get", js);
+  if (!isUndef(id) && isNum(id)) {
+    int index = toInt(id);
+    if (index >= 0 && index < identPool.length) {
+      return identPool[index];
+    }
+  }
+  return jsToToken(js);
+}
+
+export void clearTokenIdent() {
+  identPool = [];
+  identMap = JS.construct(WeakMap);
+}
+
+export JsValue walkTokenTree(JsValue self, JsValue tokens, JsValue callback, JsValue extensions) {
+  JsValue values = JS.array();
+  if (!isArr(tokens)) {
+    return values;
+  }
+  int i = 0;
+  int n = len(tokens);
+  while (i < n) {
+    JsValue token = tokens[i];
+    JsValue ret = JS.call(callback, self, token);
+    values = JS.invoke(values, "concat", ret);
+    string type = "";
+    if (isStr(token["type"])) {
+      type = toStr(token["type"]);
+    }
+    if (type == "table") {
+      JsValue header = token["header"];
+      if (isArr(header)) {
+        int h = 0;
+        int hn = len(header);
+        while (h < hn) {
+          values = JS.invoke(values, "concat", walkTokenTree(self, header[h]["tokens"], callback, extensions));
+          h = h + 1;
+        }
+      }
+      JsValue rows = token["rows"];
+      if (isArr(rows)) {
+        int r = 0;
+        int rn = len(rows);
+        while (r < rn) {
+          JsValue row = rows[r];
+          int c = 0;
+          int cn = len(row);
+          while (c < cn) {
+            values = JS.invoke(values, "concat", walkTokenTree(self, row[c]["tokens"], callback, extensions));
+            c = c + 1;
+          }
+          r = r + 1;
+        }
+      }
+    } else if (type == "list") {
+      values = JS.invoke(values, "concat", walkTokenTree(self, token["items"], callback, extensions));
+    } else {
+      bool walked = false;
+      if (present(extensions) && present(extensions["childTokens"])) {
+        JsValue childNames = extensions["childTokens"][type];
+        if (isArr(childNames)) {
+          walked = true;
+          int k = 0;
+          int kn = len(childNames);
+          while (k < kn) {
+            JsValue child = token[toStr(childNames[k])];
+            if (isArr(child)) {
+              JsValue flat = JS.invoke(child, "flat", 1.0 / 0.0);
+              values = JS.invoke(values, "concat", walkTokenTree(self, flat, callback, extensions));
+            }
+            k = k + 1;
+          }
+        }
+      }
+      if (!walked && isArr(token["tokens"])) {
+        values = JS.invoke(values, "concat", walkTokenTree(self, token["tokens"], callback, extensions));
+      }
+    }
+    i = i + 1;
+  }
+  return values;
+}

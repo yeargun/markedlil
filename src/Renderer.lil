@@ -1,0 +1,288 @@
+import { bindCtor, defineMethod, finishConstructor } from "./js-class.lil";
+import { liveDefaults } from "./defaults.lil";
+import { cleanUrl, escapeHtmlEntities } from "./helpers.lil";
+import { execRe, group0, matched } from "./str.lil";
+import { otherNotSpaceStart } from "./rules.lil";
+import {
+  isNullish,
+  isStr,
+  isUndef,
+  present,
+  toStr,
+  undef
+} from "./host.lil";
+
+extern JsValue Object;
+
+JsValue RendererCtor = undef();
+
+string optStr(JsValue value) {
+  if (isUndef(value) || isNullish(value)) {
+    return "";
+  }
+  return toStr(value);
+}
+
+string langClass(string lang) {
+  JsValue cap = execRe(otherNotSpaceStart, lang);
+  if (!matched(cap)) {
+    return "";
+  }
+  return group0(cap);
+}
+
+string stripEndingNl(string text) {
+  if (text.endsWith("\n")) {
+    return text.slice(0, text.length - 1);
+  }
+  return text;
+}
+
+JsValue parseBlock(JsValue self, JsValue tokens) {
+  return JS.invoke(self["parser"], "parse", tokens);
+}
+
+JsValue parseInline(JsValue self, JsValue tokens) {
+  return JS.invoke(self["parser"], "parseInline", tokens);
+}
+
+JsValue rendererSpace(JsValue self, JsValue token) {
+  return "";
+}
+
+JsValue rendererCode(JsValue self, JsValue token) {
+  string lang = langClass(optStr(token["lang"]));
+  string code = stripEndingNl(optStr(token["text"])) + "\n";
+  string body = code;
+  if (!token["escaped"].truthy()) {
+    body = escapeHtmlEntities(code, true);
+  }
+  if (lang.length == 0) {
+    return "<pre><code>" + body + "</code></pre>\n";
+  }
+  return "<pre><code class=\"language-" + escapeHtmlEntities(lang, false) + "\">" + body + "</code></pre>\n";
+}
+
+JsValue rendererBlockquote(JsValue self, JsValue token) {
+  return "<blockquote>\n" + toStr(parseBlock(self, token["tokens"])) + "</blockquote>\n";
+}
+
+JsValue rendererHtml(JsValue self, JsValue token) {
+  return optStr(token["text"]);
+}
+
+JsValue rendererDef(JsValue self, JsValue token) {
+  return "";
+}
+
+JsValue rendererHeading(JsValue self, JsValue token) {
+  string depth = optStr(token["depth"]);
+  return "<h" + depth + ">" + toStr(parseInline(self, token["tokens"])) + "</h" + depth + ">\n";
+}
+
+JsValue rendererHr(JsValue self, JsValue token) {
+  return "<hr>\n";
+}
+
+JsValue rendererList(JsValue self, JsValue token) {
+  bool ordered = token["ordered"].truthy();
+  string body = "";
+  JsValue items = token["items"];
+  int j = 0;
+  int n = 0;
+  if (items.isArray()) {
+    n = JS.number(items["length"]).toInt();
+  }
+  while (j < n) {
+    body = body + toStr(JS.invoke(self, "listitem", items[j]));
+    j = j + 1;
+  }
+  string type = "ul";
+  if (ordered) {
+    type = "ol";
+  }
+  string startAttr = "";
+  if (ordered && !JS.strictEqual(token["start"], 1) && !JS.strictEqual(token["start"], 1.0)) {
+    startAttr = " start=\"" + optStr(token["start"]) + "\"";
+  }
+  return "<" + type + startAttr + ">\n" + body + "</" + type + ">\n";
+}
+
+JsValue rendererListitem(JsValue self, JsValue item) {
+  return "<li>" + toStr(parseBlock(self, item["tokens"])) + "</li>\n";
+}
+
+JsValue rendererCheckbox(JsValue self, JsValue token) {
+  if (token["checked"].truthy()) {
+    return "<input checked=\"\" disabled=\"\" type=\"checkbox\"> ";
+  }
+  return "<input disabled=\"\" type=\"checkbox\"> ";
+}
+
+JsValue rendererParagraph(JsValue self, JsValue token) {
+  return "<p>" + toStr(parseInline(self, token["tokens"])) + "</p>\n";
+}
+
+JsValue rendererTable(JsValue self, JsValue token) {
+  string cell = "";
+  JsValue header = token["header"];
+  int j = 0;
+  int hn = 0;
+  if (header.isArray()) {
+    hn = JS.number(header["length"]).toInt();
+  }
+  while (j < hn) {
+    cell = cell + toStr(JS.invoke(self, "tablecell", header[j]));
+    j = j + 1;
+  }
+  string headerHtml = toStr(JS.invoke(self, "tablerow", JS.invoke(Object, "assign", JS.object(), JS.object())));
+  JsValue rowToken = JS.object();
+  rowToken["text"] = cell;
+  headerHtml = toStr(JS.invoke(self, "tablerow", rowToken));
+  string body = "";
+  JsValue rows = token["rows"];
+  int r = 0;
+  int rn = 0;
+  if (rows.isArray()) {
+    rn = JS.number(rows["length"]).toInt();
+  }
+  while (r < rn) {
+    JsValue row = rows[r];
+    cell = "";
+    int k = 0;
+    int kn = 0;
+    if (row.isArray()) {
+      kn = JS.number(row["length"]).toInt();
+    }
+    while (k < kn) {
+      cell = cell + toStr(JS.invoke(self, "tablecell", row[k]));
+      k = k + 1;
+    }
+    JsValue bodyRow = JS.object();
+    bodyRow["text"] = cell;
+    body = body + toStr(JS.invoke(self, "tablerow", bodyRow));
+    r = r + 1;
+  }
+  if (body.length > 0) {
+    body = "<tbody>" + body + "</tbody>";
+  }
+  return "<table>\n<thead>\n" + headerHtml + "</thead>\n" + body + "</table>\n";
+}
+
+JsValue rendererTablerow(JsValue self, JsValue token) {
+  return "<tr>\n" + optStr(token["text"]) + "</tr>\n";
+}
+
+JsValue rendererTablecell(JsValue self, JsValue token) {
+  string content = toStr(parseInline(self, token["tokens"]));
+  string type = "td";
+  if (token["header"].truthy()) {
+    type = "th";
+  }
+  string align = optStr(token["align"]);
+  string tag = "<" + type + ">";
+  if (align.length > 0) {
+    tag = "<" + type + " align=\"" + align + "\">";
+  }
+  return tag + content + "</" + type + ">\n";
+}
+
+JsValue rendererStrong(JsValue self, JsValue token) {
+  return "<strong>" + toStr(parseInline(self, token["tokens"])) + "</strong>";
+}
+
+JsValue rendererEm(JsValue self, JsValue token) {
+  return "<em>" + toStr(parseInline(self, token["tokens"])) + "</em>";
+}
+
+JsValue rendererCodespan(JsValue self, JsValue token) {
+  return "<code>" + escapeHtmlEntities(optStr(token["text"]), true) + "</code>";
+}
+
+JsValue rendererBr(JsValue self, JsValue token) {
+  return "<br>";
+}
+
+JsValue rendererDel(JsValue self, JsValue token) {
+  return "<del>" + toStr(parseInline(self, token["tokens"])) + "</del>";
+}
+
+JsValue rendererLink(JsValue self, JsValue token) {
+  string text = toStr(parseInline(self, token["tokens"]));
+  string? href = cleanUrl(optStr(token["href"]));
+  if (href == null) {
+    return text;
+  }
+  string out = "<a href=\"" + href + "\"";
+  string title = optStr(token["title"]);
+  if (title.length > 0) {
+    out = out + " title=\"" + escapeHtmlEntities(title, false) + "\"";
+  }
+  return out + ">" + text + "</a>";
+}
+
+JsValue rendererImage(JsValue self, JsValue token) {
+  string text = optStr(token["text"]);
+  if (present(token["tokens"])) {
+    text = toStr(JS.invoke(self["parser"], "parseInline", token["tokens"], self["parser"]["textRenderer"]));
+  }
+  string? href = cleanUrl(optStr(token["href"]));
+  if (href == null) {
+    return escapeHtmlEntities(text, false);
+  }
+  string out = "<img src=\"" + href + "\" alt=\"" + escapeHtmlEntities(text, false) + "\"";
+  string title = optStr(token["title"]);
+  if (title.length > 0) {
+    out = out + " title=\"" + escapeHtmlEntities(title, false) + "\"";
+  }
+  return out + ">";
+}
+
+JsValue rendererText(JsValue self, JsValue token) {
+  if (present(token["tokens"]) && token["tokens"].isArray()) {
+    return parseInline(self, token["tokens"]);
+  }
+  if (token["escaped"].truthy()) {
+    return optStr(token["text"]);
+  }
+  return escapeHtmlEntities(optStr(token["text"]), false);
+}
+
+JsValue createRenderer() {
+  JsValue constructorValue = undef();
+  constructorValue = JS.methodRest((JsValue self, JsValue args) => {
+    bindCtor(self, constructorValue, "Renderer");
+    if (JS.number(args["length"]).toInt() > 0 && !isUndef(args[0]) && !isNullish(args[0])) {
+      self["options"] = args[0];
+    } else {
+      self["options"] = liveDefaults;
+    }
+    return self;
+  });
+  defineMethod(constructorValue, "space", JS.method1(rendererSpace));
+  defineMethod(constructorValue, "code", JS.method1(rendererCode));
+  defineMethod(constructorValue, "blockquote", JS.method1(rendererBlockquote));
+  defineMethod(constructorValue, "html", JS.method1(rendererHtml));
+  defineMethod(constructorValue, "def", JS.method1(rendererDef));
+  defineMethod(constructorValue, "heading", JS.method1(rendererHeading));
+  defineMethod(constructorValue, "hr", JS.method1(rendererHr));
+  defineMethod(constructorValue, "list", JS.method1(rendererList));
+  defineMethod(constructorValue, "listitem", JS.method1(rendererListitem));
+  defineMethod(constructorValue, "checkbox", JS.method1(rendererCheckbox));
+  defineMethod(constructorValue, "paragraph", JS.method1(rendererParagraph));
+  defineMethod(constructorValue, "table", JS.method1(rendererTable));
+  defineMethod(constructorValue, "tablerow", JS.method1(rendererTablerow));
+  defineMethod(constructorValue, "tablecell", JS.method1(rendererTablecell));
+  defineMethod(constructorValue, "strong", JS.method1(rendererStrong));
+  defineMethod(constructorValue, "em", JS.method1(rendererEm));
+  defineMethod(constructorValue, "codespan", JS.method1(rendererCodespan));
+  defineMethod(constructorValue, "br", JS.method1(rendererBr));
+  defineMethod(constructorValue, "del", JS.method1(rendererDel));
+  defineMethod(constructorValue, "link", JS.method1(rendererLink));
+  defineMethod(constructorValue, "image", JS.method1(rendererImage));
+  defineMethod(constructorValue, "text", JS.method1(rendererText));
+  RendererCtor = finishConstructor(constructorValue, "Renderer");
+  return RendererCtor;
+}
+
+export JsValue Renderer = createRenderer();

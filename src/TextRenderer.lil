@@ -1,0 +1,70 @@
+import { bindCtor, defineMethod, finishConstructor } from "./js-class.lil";
+import { isNullish, isUndef, toStr, undef } from "./host.lil";
+
+string optStr(JsValue value) {
+  if (isUndef(value) || isNullish(value)) {
+    return "";
+  }
+  return toStr(value);
+}
+
+JsValue textStrong(JsValue self, JsValue token) {
+  return optStr(token["text"]);
+}
+
+JsValue textEm(JsValue self, JsValue token) {
+  return optStr(token["text"]);
+}
+
+JsValue textCodespan(JsValue self, JsValue token) {
+  return optStr(token["text"]);
+}
+
+JsValue textDel(JsValue self, JsValue token) {
+  return optStr(token["text"]);
+}
+
+JsValue textHtml(JsValue self, JsValue token) {
+  return optStr(token["text"]);
+}
+
+JsValue textText(JsValue self, JsValue token) {
+  return optStr(token["text"]);
+}
+
+JsValue textLink(JsValue self, JsValue token) {
+  return "" + optStr(token["text"]);
+}
+
+JsValue textImage(JsValue self, JsValue token) {
+  return "" + optStr(token["text"]);
+}
+
+JsValue textBr(JsValue self, JsValue token) {
+  return "";
+}
+
+JsValue textCheckbox(JsValue self, JsValue token) {
+  return optStr(token["raw"]);
+}
+
+JsValue createTextRenderer() {
+  JsValue constructorValue = undef();
+  constructorValue = JS.methodRest((JsValue self, JsValue args) => {
+    bindCtor(self, constructorValue, "TextRenderer");
+    return self;
+  });
+  defineMethod(constructorValue, "strong", JS.method1(textStrong));
+  defineMethod(constructorValue, "em", JS.method1(textEm));
+  defineMethod(constructorValue, "codespan", JS.method1(textCodespan));
+  defineMethod(constructorValue, "del", JS.method1(textDel));
+  defineMethod(constructorValue, "html", JS.method1(textHtml));
+  defineMethod(constructorValue, "text", JS.method1(textText));
+  defineMethod(constructorValue, "link", JS.method1(textLink));
+  defineMethod(constructorValue, "image", JS.method1(textImage));
+  defineMethod(constructorValue, "br", JS.method1(textBr));
+  defineMethod(constructorValue, "checkbox", JS.method1(textCheckbox));
+  return finishConstructor(constructorValue, "TextRenderer");
+}
+
+export JsValue TextRenderer = createTextRenderer();

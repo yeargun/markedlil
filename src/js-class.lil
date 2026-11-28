@@ -1,0 +1,48 @@
+import {
+  isNullish,
+  typeError,
+  undef
+} from "./host.lil";
+
+extern JsValue Object;
+
+void requireConstructorReceiver(JsValue self, JsValue constructorValue, string name) {
+  if (
+    isNullish(self) ||
+    !JS.invoke(constructorValue["prototype"], "isPrototypeOf", self).truthy()
+  ) {
+    throw typeError("Class constructor " + name + " cannot be invoked without 'new'");
+  }
+}
+
+void setFunctionName(JsValue functionValue, string name) {
+  JsValue descriptor = JS.object();
+  descriptor["value"] = name;
+  descriptor["configurable"] = true;
+  JS.invoke(Object, "defineProperty", functionValue, "name", descriptor);
+}
+
+export void defineMethod(JsValue constructorValue, string name, JsValue method) {
+  setFunctionName(method, name);
+  JsValue descriptor = JS.object();
+  descriptor["value"] = method;
+  descriptor["writable"] = true;
+  descriptor["configurable"] = true;
+  JS.invoke(Object, "defineProperty", constructorValue["prototype"], name, descriptor);
+}
+
+export JsValue finishConstructor(JsValue constructorValue, string name) {
+  setFunctionName(constructorValue, name);
+  JsValue prototypeDescriptor = JS.object();
+  prototypeDescriptor["writable"] = false;
+  JS.invoke(Object, "defineProperty", constructorValue, "prototype", prototypeDescriptor);
+  return constructorValue;
+}
+
+export void bindCtor(JsValue self, JsValue constructorValue, string name) {
+  requireConstructorReceiver(self, constructorValue, name);
+}
+
+export JsValue emptyArgs() {
+  return undef();
+}

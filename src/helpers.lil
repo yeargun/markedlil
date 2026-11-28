@@ -1,0 +1,46 @@
+import {
+  cleanUrl as cleanUrlStr,
+  escapeHtml,
+  expandTabs,
+  findClosingBracket,
+  rtrimChar,
+  splitCells,
+  splitCellsCount,
+  trimTrailingBlankLines
+} from "./str.lil";
+
+export string escapeHtmlEntities(string html, bool encode) {
+  return escapeHtml(html, encode);
+}
+
+export string? cleanUrl(string href) {
+  return cleanUrlStr(href);
+}
+
+export string rtrim(string str, string c, bool invert) {
+  return rtrimChar(str, c, invert);
+}
+
+export string rtrimNl(string str) {
+  return rtrimChar(str, "\n", false);
+}
+
+export string expandTabsAt(string line, int indent) {
+  return expandTabs(line, indent);
+}
+
+export int closingBracket(string str, string openCh, string closeCh) {
+  return findClosingBracket(str, openCh, closeCh);
+}
+
+export string[] cells(string tableRow) {
+  return splitCells(tableRow);
+}
+
+export string[] cellsCount(string tableRow, int count) {
+  return splitCellsCount(tableRow, count);
+}
+
+export string trimBlankLines(string str) {
+  return trimTrailingBlankLines(str);
+}

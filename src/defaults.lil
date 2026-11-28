@@ -1,0 +1,23 @@
+import { jsNull } from "./host.lil";
+import { MarkedOptions } from "./types.lil";
+
+export JsValue getDefaults() {
+  MarkedOptions opt = JS.assume(JS.object());
+  opt.async = false;
+  opt.breaks = false;
+  opt.extensions = jsNull();
+  opt.gfm = true;
+  opt.hooks = jsNull();
+  opt.pedantic = false;
+  opt.renderer = jsNull();
+  opt.silent = false;
+  opt.tokenizer = jsNull();
+  opt.walkTokens = jsNull();
+  return opt;
+}
+
+export JsValue liveDefaults = getDefaults();
+
+export void changeDefaults(JsValue next) {
+  liveDefaults = next;
+}
